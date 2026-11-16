@@ -11,8 +11,8 @@
     "updated": "2026-10-19",
     "badge": "",
     "difficulty": "beginner",
-    "audience": "readers following the 2026 midterms",
-    "search": "election predictions 2026 midterms house senate polls forecast landingpage beginner level 1"
+    "audience": "readers of the 2026 midterm forecast",
+    "search": "election predictions 2026 midterms house senate seat forecast landingpage beginner level 1 readers of the 2026 midterm forecast"
   },
   {
     "name": "Architecture",
@@ -60,8 +60,9 @@
   },
   {
     "name": "ml-playground",
+    "title": "Predictive AI Playground",
     "fork": false,
-    "description": "ML tutorials and Shiny app",
+    "description": "Machine learning tutorials and a Shiny app for practicing Predictive AI.",
     "language": "HTML",
     "html_url": "https://github.com/sdcastillo/ml-playground",
     "live_url": "https://sdcastillo.github.io/ml-playground/",
@@ -69,8 +70,8 @@
     "updated": "2025-12-03",
     "badge": "",
     "difficulty": "advanced",
-    "audience": "actuarial exam prep",
-    "search": "ml-playground html ml tutorials and shiny app pages-on advanced level 3 actuarial exam prep"
+    "audience": "Predictive AI practice",
+    "search": "ml-playground html predictive ai playground machine learning tutorials and a shiny app for practicing predictive ai. pages-on advanced level 3 predictive ai practice"
   },
   {
     "name": "PA-R-Study-Manual",
@@ -829,7 +830,7 @@
     "name": "Predictive-Modeling-App",
     "title": "Predictive Modeling App",
     "fork": false,
-    "description": "—",
+    "description": "A Shiny app for trying Predictive AI models on practice datasets.",
     "language": "",
     "html_url": "https://github.com/sdcastillo/Predictive-Modeling-App",
     "live_url": "https://sdcastillo.github.io/Predictive-Modeling-App/",
@@ -837,8 +838,8 @@
     "updated": "2025-11-26",
     "badge": "",
     "difficulty": "advanced",
-    "audience": "exam-data modelers",
-    "search": "predictive-modeling-app — pages-on advanced level 3 exam-data modelers"
+    "audience": "Predictive AI modelers",
+    "search": "predictive-modeling-app predictive modeling app a shiny app for trying predictive ai models on practice datasets. pages-on advanced level 3 predictive ai modelers"
   },
   {
     "name": "provider-data-tools",
