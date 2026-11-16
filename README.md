@@ -4,7 +4,7 @@ Static news teleprompt site branded for **Sam Castillo**.
 
 ## Edition
 
-Thursday, October 29, 2026
+Sunday, November 15, 2026
 
 ## How to open
 
@@ -27,13 +27,13 @@ sam-news-reporter-teleprompts/
 ├── css/site.css        # Shared styles
 ├── js/nav.js           # Optional nav helper
 ├── md/                 # Markdown source per article (32 files)
-├── articles/           # HTML article pages (32 files)
+├── articles/           # HTML article pages (41 files)
 └── scripts/build.py    # Regenerate site from topic-pack JSON
 ```
 
 ## Article count
 
-**32** articles (8 from DolphinOcean `news_trends`).
+**41** articles (16 from DolphinOcean `news_trends`).
 
 ## Rebuild
 
