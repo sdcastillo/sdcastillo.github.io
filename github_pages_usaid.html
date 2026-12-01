@@ -1,0 +1,2171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="briefing">
+  <title>USAID Data Analysis — Foreign Assistance, Platform Power, and Constitutional Limits</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces: warm stone-white paper (Briefing) */
+      --background: #faf9f5;
+      --surface-container-low: #ffffff;
+      --surface-container: #f1efe8;
+      --surface-container-high: #e6e2d6;
+
+      /* Ink */
+      --on-surface: #17181a;
+      --on-surface-variant: #56585c;
+
+      /* Rules */
+      --outline: #17181a;
+      --outline-variant: #dedad0;
+
+      /* Accents */
+      --primary: #17181a;
+      --on-primary: #faf9f5;
+      --primary-container: #f2b705;
+      --on-primary-container: #17181a;
+      --secondary: #1f4e5f;
+      --tertiary: #785008;
+      --error: #b42318;
+      --on-error: #ffffff;
+
+      /* Semantic & Tag Surfaces */
+      --positive: #2b6e52;
+      --warning: #d99000;
+      --tag-bg: #f5e6c4;
+      --positive-bg: #e7f2ec;
+      --error-bg: #fceae8;
+      --secondary-bg: #e8f0f3;
+      --border-muted: #c8c4b8;
+
+      /* Data series, in order of use */
+      --data-1: #1f4e5f;
+      --data-2: #d99000;
+      --data-3: #2b6e52;
+      --data-4: #b84a39;
+      --data-context: #c4bfb2;
+
+      /* Focus ring */
+      --focus: #1f4e5f;
+
+      /* Fonts */
+      --font-headline: 'Source Serif 4', serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Geist Mono', monospace;
+
+      /* Type scale -- Narrative */
+      --display-size: clamp(2.35rem, 1.4rem + 3.4vw, 4.1rem);
+      --headline-size: clamp(1.65rem, 1.2rem + 1.8vw, 2.45rem);
+      --subhead-size: clamp(1.125rem, 1.02rem + 0.45vw, 1.375rem);
+      --body-size: clamp(1.03rem, 0.98rem + 0.2vw, 1.125rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+      --pill-size: 0.6875rem;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 0.25rem;
+      --badge-radius: 2px;
+
+      /* Style effects */
+      --section-rule: 1.5px solid var(--outline);
+      --card-border: 1px solid var(--outline-variant);
+      --control-border: 1px solid var(--border-muted);
+      --heading-tracking: -0.02em;
+      --label-tracking: 0.08em;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { overflow-x: clip; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-2xl);
+      padding: var(--space-xl) var(--space-lg) var(--space-3xl);
+      max-width: 1200px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Typography helpers */
+    h1, h2, h3, h4, p { margin: 0; }
+    .title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--display-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.08;
+      color: var(--on-surface);
+    }
+    .section-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--headline-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.12;
+      color: var(--on-surface);
+      max-width: 34ch;
+    }
+    .subhead {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.25;
+      color: var(--on-surface);
+    }
+    .standfirst {
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+      line-height: 1.45;
+      color: var(--secondary);
+      margin-top: var(--space-md);
+      max-width: 66ch;
+    }
+    .prose {
+      max-width: 65ch;
+      color: var(--on-surface);
+    }
+    .prose + .prose {
+      margin-top: var(--space-md);
+    }
+    .muted {
+      color: var(--on-surface-variant);
+    }
+
+    /* Briefing Defining Treatment 1: Dossier Section Bar */
+    .dossier-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--section-rule);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-lg);
+    }
+    .dossier-bar-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .dossier-pill {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: var(--pill-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--badge-radius);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      line-height: 1.2;
+    }
+    .dossier-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+    }
+
+    /* Internal Anchor Navigation */
+    .nav-anchors {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .nav-anchor {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface);
+      text-decoration: none;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .nav-anchor:hover {
+      background: var(--surface-container);
+      border-color: var(--outline);
+    }
+    .nav-anchor .index-num {
+      color: var(--secondary);
+      font-weight: 600;
+    }
+
+    /* Briefing Defining Treatment 3: Crisp White Bordered Figure Cards */
+    .figure-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .figure-card .value {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: clamp(1.9rem, 1.5rem + 1.2vw, 2.5rem);
+      line-height: 1.05;
+      font-variant-numeric: lining-nums tabular-nums;
+      color: var(--on-surface);
+    }
+    .figure-card .kpi-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--secondary);
+      font-weight: 600;
+    }
+    .figure-card .kpi-note {
+      font-size: 0.875rem;
+      line-height: 1.45;
+      color: var(--on-surface-variant);
+    }
+
+    /* Briefing Defining Treatment 4: Numbered Index Badges */
+    .index-num {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      color: var(--secondary);
+      font-variant-numeric: tabular-nums;
+    }
+    .index-square {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 2rem;
+      height: 1.75rem;
+      padding: 0 var(--space-xs);
+      background: var(--surface-container);
+      border: var(--card-border);
+      border-radius: var(--badge-radius);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      color: var(--secondary);
+    }
+
+    /* Briefing Defining Treatment 5: Warm Stone Sidebar / Methodology Callout */
+    .aside-box {
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    /* Tags and Chips */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: var(--tag-bg);
+      color: var(--tertiary);
+    }
+    .tag-secondary {
+      background: var(--secondary-bg);
+      color: var(--secondary);
+    }
+    .tag-positive {
+      background: var(--positive-bg);
+      color: var(--positive);
+    }
+    .tag-error {
+      background: var(--error-bg);
+      color: var(--error);
+    }
+
+    /* Hero Layout */
+    .hero {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-sm);
+    }
+
+    /* Asymmetric Editorial Split */
+    .editorial-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+    .editorial-split-reverse {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+
+    /* Card Grids & Container Queries */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .card-wrapper {
+      container-type: inline-size;
+    }
+    .card-inner {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-md);
+    }
+    @container (min-width: 440px) {
+      .card-inner-split {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      }
+    }
+
+    /* Interactive Controls & Inputs */
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: var(--space-sm);
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      flex: 1 1 220px;
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+    }
+    .text-input,
+    .select-input {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      color: var(--on-surface);
+      background: var(--surface-container-low);
+      border: var(--control-border);
+      border-radius: var(--rounded);
+      transition: border-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .select-input {
+      padding-right: var(--space-xl);
+    }
+    .text-input:hover,
+    .select-input:hover {
+      border-color: var(--outline);
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      font-weight: 600;
+      border-radius: var(--rounded);
+      cursor: pointer;
+      border: var(--control-border);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover {
+      background: var(--surface-container);
+      border-color: var(--outline);
+    }
+    .btn:active {
+      transform: translateY(1px);
+    }
+    .btn[aria-pressed="true"],
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn[aria-pressed="true"]:hover,
+    .btn-primary:hover {
+      background: var(--secondary);
+      border-color: var(--secondary);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Charts */
+    .chart-box {
+      position: relative;
+      width: 100%;
+      min-height: 300px;
+      height: 320px;
+    }
+    .chart-box-tall {
+      position: relative;
+      width: 100%;
+      min-height: 340px;
+      height: 360px;
+    }
+    .chart-source {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      border-top: var(--card-border);
+      padding-top: var(--space-sm);
+      margin-top: var(--space-xs);
+    }
+
+    /* Mission Risk Cards */
+    .mission-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(310px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .mission-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .mission-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      border-bottom: var(--card-border);
+      padding-bottom: var(--space-sm);
+    }
+    .mission-country {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 1.2rem;
+      color: var(--on-surface);
+    }
+    .mission-block-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--secondary);
+      font-weight: 600;
+    }
+    .mission-text {
+      font-size: 0.9375rem;
+      line-height: 1.5;
+      color: var(--on-surface);
+    }
+
+    /* Platform Engagement Interactive Panel */
+    .platform-panel {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .fact-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .fact-item {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: var(--space-md);
+      align-items: start;
+      padding-bottom: var(--space-md);
+      border-bottom: var(--card-border);
+    }
+    .fact-item:last-child {
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+
+    /* Constitutional Scenario Checker */
+    .scenario-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+      gap: var(--space-lg);
+      align-items: stretch;
+    }
+    .scenario-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .scenario-btn {
+      width: 100%;
+      min-height: 52px;
+      text-align: left;
+      padding: var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-md);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      font-weight: 500;
+      line-height: 1.4;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .scenario-btn:hover {
+      background: var(--surface-container);
+      border-color: var(--outline);
+    }
+    .scenario-btn[aria-pressed="true"] {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .scenario-btn[aria-pressed="true"] .index-num {
+      color: var(--primary-container);
+    }
+    .verdict-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-top: var(--section-rule);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .verdict-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+      gap: var(--space-md);
+      padding-top: var(--space-md);
+      border-top: var(--card-border);
+    }
+
+    /* LOE Stepper */
+    .loe-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .loe-btn {
+      min-height: 76px;
+      padding: var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .loe-btn:hover {
+      background: var(--surface-container);
+      border-color: var(--outline);
+    }
+    .loe-btn[aria-pressed="true"] {
+      background: var(--secondary);
+      color: var(--on-primary);
+      border-color: var(--secondary);
+    }
+    .loe-btn[aria-pressed="true"] .index-num {
+      color: var(--primary-container);
+    }
+    .loe-btn-title {
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 0.9rem;
+      line-height: 1.3;
+    }
+
+    /* Tables */
+    .table-wrap {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+    thead th {
+      background: var(--surface-container);
+      border-bottom: var(--section-rule);
+      padding: var(--space-md);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface);
+      white-space: nowrap;
+    }
+    tbody td {
+      padding: var(--space-md);
+      border-bottom: var(--card-border);
+      font-size: 0.9375rem;
+      vertical-align: top;
+      line-height: 1.5;
+    }
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+    tbody tr:hover {
+      background: var(--background);
+    }
+    .doc-date {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Empty state */
+    .empty-state {
+      background: var(--surface-container);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      align-items: flex-start;
+    }
+
+    /* Collapsible detail */
+    details.methodology-drawer {
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      padding: var(--space-md) var(--space-lg);
+      border-radius: 0 0 var(--rounded-lg) var(--rounded-lg);
+    }
+    details.methodology-drawer summary {
+      cursor: pointer;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--secondary);
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    details.methodology-drawer[open] summary {
+      margin-bottom: var(--space-md);
+      border-bottom: var(--card-border);
+      padding-bottom: var(--space-sm);
+    }
+
+    /* Reveal animation */
+    .reveal-section {
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out);
+    }
+    .reveal-section.will-reveal {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    .reveal-section.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Footer */
+    footer.dossier-footer {
+      border-top: var(--section-rule);
+      padding-top: var(--space-lg);
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+      gap: var(--space-xl);
+      font-size: 0.9rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Responsive breakpoints */
+    @media (max-width: 900px) {
+      .editorial-split,
+      .editorial-split-reverse,
+      .platform-panel,
+      .scenario-layout,
+      footer.dossier-footer {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-xl);
+      }
+      .figure-card {
+        padding: var(--space-md);
+      }
+      .chart-box,
+      .chart-box-tall {
+        min-height: 260px;
+        height: 280px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+
+    <!-- HERO / EXECUTIVE DOSSIER -->
+    <header class="hero">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">USAID Data Analysis</span>
+          <span class="dossier-meta">Research Dossier · 2020–2024 Primary Records · 4 Analytical Pillars</span>
+        </div>
+        <span class="dossier-meta">8 Min Structured Read</span>
+      </div>
+
+      <div>
+        <h1 class="title">Foreign Assistance, Platform Power, and Constitutional Limits</h1>
+        <p class="standfirst">
+
+          <script>!function(r,u,m,b,l,e){r._Rumble=b,r[b]||(r[b]=function(){(r[b]._=r[b]._||[]).push(arguments);if(r[b]._.length==1){l=u.createElement(m),e=u.getElementsByTagName(m)[0],l.async=1,l.src="https://rumble.com/embedJS/u4nnnxw"+(arguments[1].video?'.'+arguments[1].video:'')+"/?url="+encodeURIComponent(location.href)+"&args="+encodeURIComponent(JSON.stringify([].slice.apply(arguments))),e.parentNode.insertBefore(l,e)}})}(window, document, "script", "Rumble");</script>
+
+<div id="rumble_v7h1l9o"></div>
+<script>
+Rumble("play", {"video":"v7h1l9o","div":"rumble_v7h1l9o"});</script>
+
+
+          An empirical synthesis of internal USAID memoranda, diplomatic briefers, and legal guidance examining how U.S. development assistance navigates global information manipulation, Big Tech platform diplomacy, statutory boundaries, and digital human rights.
+        </p>
+
+        <p><iframe class="rumble" width="640" height="360" src="https://rumble.com/embed/v7h1l9o/?pub=4nnnxw" frameborder="0" allowfullscreen></iframe>
+        
+        <iframe src="https://docs.google.com/presentation/d/e/2PACX-1vSMxVforTtxaHFwa_omtuzvygAeYwm53BWl7IXqvRJyT4XcqKoHT5BuUIeKrVj9c8W4I9JWjlvB7QsB/pubembed?start=true&loop=true&delayms=10000" frameborder="0" width="1440" height="839" allowfullscreen="true" mozallowfullscreen="true" webkitallowfullscreen="true"></iframe>
+        </p>
+      </div>
+
+      <nav class="nav-anchors" aria-label="Pillar navigation">
+        <a class="nav-anchor" href="#pillar-transparency"><span class="index-num">01</span> Assistance Transparency</a>
+        <a class="nav-anchor" href="#pillar-platforms"><span class="index-num">02</span> Big Tech Engagement</a>
+        <a class="nav-anchor" href="#pillar-oversight"><span class="index-num">03</span> Constitutional Oversight</a>
+        <a class="nav-anchor" href="#pillar-rights"><span class="index-num">04</span> Digital Human Rights</a>
+        <a class="nav-anchor" href="#archive"><span class="index-num">05</span> Source Corpus</a>
+      </nav>
+
+      <div class="kpi-grid" aria-label="Key corpus indicators">
+        <div class="figure-card">
+          <span class="kpi-label">Global Mission Exposure</span>
+          <span class="value">27.4%</span>
+          <p class="kpi-note">Share of USAID Missions worldwide reporting mis-, dis-, and mal-information (MDM) as a moderate or high operational risk in the 2022 global submission audit.</p>
+        </div>
+        <div class="figure-card">
+          <span class="kpi-label">Central America Forward</span>
+          <span class="value">$1B</span>
+          <p class="kpi-note">Private-sector commitments announced in March 2024, anchored by Meta’s 3-year pledge to train 250,000 youth, entrepreneurs, and MSMEs by July 2025.</p>
+        </div>
+        <div class="figure-card">
+          <span class="kpi-label">Platform Election Actions</span>
+          <span class="value">15,000+</span>
+          <p class="kpi-note">Accounts actioned by Meta for Inauthentic Behavior during the 2022 Philippine elections, alongside 68,000 rejected political ad submissions.</p>
+        </div>
+        <div class="figure-card">
+          <span class="kpi-label">Statutory Guardrail</span>
+          <span class="value">Sec. 7074(a)</span>
+          <p class="kpi-note">FY 2024 Appropriations mandate restricting counter-disinformation funds strictly to foreign state and non-state actors abroad under 5th Circuit limits.</p>
+        </div>
+      </div>
+    </header>
+
+    <!-- PROJECT SCOPE & METHODOLOGY OVERVIEW -->
+    <section class="editorial-split reveal-section" aria-labelledby="scope-heading">
+      <div>
+        <h2 id="scope-heading" class="subhead">Why this data analysis project matters</h2>
+        <p class="prose" style="margin-top: var(--space-sm);">
+          Between 2020 and 2024, the U.S. Agency for International Development (USAID) shifted from treating online disinformation as a niche media-development concern to building an agency-wide architecture—the Information Resilience Council—spanning global health, food security, elections, and democracy assistance.
+        </p>
+        <p class="prose">
+          The underlying documentary record reveals four intersecting tensions: how foreign assistance is tracked and defended when targeted by state-backed narratives; how U.S. officials negotiate directly with Meta and Alphabet on behalf of local civil society and exiled newsrooms; where the First Amendment, <em>Missouri v. Biden</em>, and congressional appropriations draw hard boundaries around government-platform speech; and how digital authoritarianism threatens human rights on the ground.
+        </p>
+      </div>
+
+      <aside class="aside-box" aria-label="Analytical scope note">
+        <span class="dossier-meta">Corpus Scope &amp; Provenance</span>
+        <p style="font-size: 0.9375rem;">
+          All metrics, legal citations, and programmatic case studies on this page derive directly from USAID Information Memos to the Administrator (2022), General Counsel clearances (2023–2024), bilateral meeting briefers with Meta and Alphabet, the 2020 USAID Disinformation Primer, and Mission risk inventories.
+        </p>
+        <div style="display: flex; flex-wrap: wrap; gap: var(--space-xs);">
+          <span class="tag tag-secondary">16 Primary Records</span>
+          <span class="tag">5 Regional Bureaus</span>
+          <span class="tag tag-positive">2020–2024 Span</span>
+        </div>
+      </aside>
+    </section>
+
+    <!-- PILLAR 01: FOREIGN ASSISTANCE TRANSPARENCY -->
+    <section id="pillar-transparency" class="reveal-section" aria-labelledby="p1-heading">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">Pillar 01</span>
+          <span class="dossier-meta">Foreign Assistance Transparency · IR Council &amp; Mission Survey</span>
+        </div>
+        <span class="dossier-meta">Section 01 / 04</span>
+      </div>
+
+      <h2 id="p1-heading" class="section-title">
+        Nearly one-third of USAID Missions report information manipulation as an active operational risk
+      </h2>
+      <p class="standfirst">
+        Before creating the Information Resilience Council in August 2022, internal surveys exposed fragmented reporting, uneven funding, and active disinformation campaigns targeting U.S. health, food, and infrastructure assistance.
+      </p>
+
+      <div class="editorial-split" style="margin-top: var(--space-xl);">
+        <div>
+          <p class="prose">
+            Following a May 25, 2022 strategic workshop gathering roughly 50 agency specialists and over 100 Washington and Mission survey responses, USAID leadership concluded the Agency lacked a unified operating picture. Missions reported that disinformation campaigns no longer targeted only elections—they undermined global health clinics, food-security corridors, and bilateral infrastructure compacts.
+          </p>
+          <p class="prose">
+            In Ethiopia, pro-government narratives accused humanitarian organizations of smuggling arms. In Nepal, a photo of a USAID logo placed on a People’s Republic of China (PRC)-funded road sparked a social media backlash tied to the Millennium Challenge Corporation (MCC) Compact. In Egypt, Serbia, and Ethiopia, Russian Ministry of Defense narratives linked USAID health work to military biolabs, COVID-19, Monkeypox, and African Swine Flu.
+          </p>
+          <p class="prose">
+            Transparency gaps cut both ways. In November 2022 internal correspondence reviewing the Agency’s response, Democracy, Human Rights, and Governance (DRG) staff noted that practically no Missions were actively using State Department Global Engagement Center (GEC) analytics because the data was not perceived as timely or locally actionable—and cautioned against Mission-funded social media ad buys that could look “sketchy and less authentic.”
+          </p>
+        </div>
+
+        <div class="figure-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+            <h3 class="subhead">Documented Media &amp; Resilience Allocations</h3>
+            <span class="tag tag-secondary">USD Millions</span>
+          </div>
+          <p class="kpi-note">Selected multi-year bilateral and regional media-integrity investments documented in 2022–2023 internal memos.</p>
+          <div class="chart-box">
+            <canvas id="fundingChart" aria-label="Bar chart of documented USAID media and counter-disinformation funding allocations"></canvas>
+          </div>
+          <p class="chart-source">
+            Sources: USAID/Belarus Briefing Paper (Sept 2023); Central Asia Info Memo (Feb 2022); DDI/ITR Digital Development Brief (Nov 2021).
+          </p>
+        </div>
+      </div>
+
+      <!-- Interactive Mission Risk Explorer -->
+      <div class="figure-card" style="margin-top: var(--space-xl);">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: var(--space-md);">
+          <div>
+            <span class="dossier-meta">Interactive Audit · 2022 Mission Submission Spotlight</span>
+            <h3 class="subhead" style="margin-top: var(--space-xs);">Explore Mission-Reported MDM Risks &amp; Mitigation Treatments</h3>
+          </div>
+          <div class="btn-group" role="group" aria-label="Filter mission risks by bureau">
+            <button type="button" class="btn" id="bureau-all" aria-pressed="true" onclick="filterMissions('All')">All Bureaus (10)</button>
+            <button type="button" class="btn" id="bureau-afr" aria-pressed="false" onclick="filterMissions('Africa')">Africa</button>
+            <button type="button" class="btn" id="bureau-asia" aria-pressed="false" onclick="filterMissions('Asia')">Asia</button>
+            <button type="button" class="btn" id="bureau-ee" aria-pressed="false" onclick="filterMissions('Europe & Eurasia')">Europe &amp; Eurasia</button>
+            <button type="button" class="btn" id="bureau-lac" aria-pressed="false" onclick="filterMissions('LAC & Middle East')">LAC &amp; Middle East</button>
+          </div>
+        </div>
+
+        <div id="mission-grid" class="mission-grid" style="margin-top: var(--space-md);"></div>
+      </div>
+    </section>
+
+    <!-- PILLAR 02: BIG TECH PLATFORM ENGAGEMENT -->
+    <section id="pillar-platforms" class="reveal-section" aria-labelledby="p2-heading">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">Pillar 02</span>
+          <span class="dossier-meta">Big Tech Platform Engagement · Meta, Alphabet &amp; Exiled Media</span>
+        </div>
+        <span class="dossier-meta">Section 02 / 04</span>
+      </div>
+
+      <h2 id="p2-heading" class="section-title">
+        Platform diplomacy spans election integrity, MSME growth, and unintended censorship of exiled media
+      </h2>
+      <p class="standfirst">
+        USAID’s engagements with Meta and Alphabet reveal a dual dynamic: cooperative training and threat-intelligence briefings alongside acute friction over automated moderation, language exclusion, and sanctions over-compliance.
+      </p>
+
+      <div class="figure-card" style="margin-top: var(--space-xl);">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-md); border-bottom: var(--card-border); padding-bottom: var(--space-md);">
+          <div>
+            <span class="dossier-meta">Interactive Case Dossier</span>
+            <h3 class="subhead" style="margin-top: var(--space-xs);">Select a Platform Engagement Theater</h3>
+          </div>
+          <div class="btn-group" role="group" aria-label="Platform engagement dossiers">
+            <button type="button" class="btn" id="plat-meta-lac" aria-pressed="true" onclick="selectPlatform('meta-lac')">Meta: Central America &amp; LAC</button>
+            <button type="button" class="btn" id="plat-meta-ee" aria-pressed="false" onclick="selectPlatform('meta-ee')">Meta &amp; Google: Belarus &amp; Russia</button>
+            <button type="button" class="btn" id="plat-alphabet" aria-pressed="false" onclick="selectPlatform('alphabet')">Alphabet / Google: Global Elections</button>
+            <button type="button" class="btn" id="plat-ph" aria-pressed="false" onclick="selectPlatform('philippines')">Meta: Philippines Elections</button>
+          </div>
+        </div>
+
+        <div id="platform-content" class="platform-panel" style="margin-top: var(--space-md);"></div>
+      </div>
+
+      <details class="methodology-drawer" style="margin-top: var(--space-md);">
+        <summary>
+          <i data-lucide="file-text" width="16" height="16" aria-hidden="true"></i>
+          Internal USAID Critique: “Totally Extractive” Data Flows &amp; Feedback Gaps
+        </summary>
+        <p class="prose">
+          Not all internal assessments viewed platform partnerships favorably. In January 2021 internal staff chats, DRG specialists criticized social media companies for extracting local insights from USAID-funded civil society monitors without reciprocating with actionable platform data insights—calling the dynamic “totally extractive” and advocating instead for cost-sharing Global Development Alliances (GDAs). Similarly, after Meta delivered a May 31, 2023 election training with the International Republican Institute (IRI) in Guatemala, USAID/LAC sent formal feedback in June 2023 noting participants found the curriculum too basic and lacked tools for digital intimidation and investigative journalism; Meta acknowledged the critique but provided no follow-up update prior to the April 2024 leadership briefer.
+        </p>
+      </details>
+    </section>
+
+    <!-- PILLAR 03: CONSTITUTIONAL OVERSIGHT -->
+    <section id="pillar-oversight" class="reveal-section" aria-labelledby="p3-heading">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">Pillar 03</span>
+          <span class="dossier-meta">Constitutional Oversight · Missouri v. Biden &amp; Sec. 7074(a)</span>
+        </div>
+        <span class="dossier-meta">Section 03 / 04</span>
+      </div>
+
+      <h2 id="p3-heading" class="section-title">
+        Judicial injunctions and FY 2024 appropriations strictly bound how federal agencies speak with social platforms
+      </h2>
+      <p class="standfirst">
+        Following litigation over First Amendment coercion and heightened congressional scrutiny, USAID’s Office of the General Counsel established formal guardrails governing every meeting with U.S. technology companies.
+      </p>
+
+      <div class="card-grid" style="margin-top: var(--space-xl);">
+        <div class="figure-card">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="index-square">01</span>
+            <span class="tag tag-secondary">Judicial Guidance</span>
+          </div>
+          <h3 class="subhead">Missouri v. Biden (23 STATE 108554)</h3>
+          <p style="font-size: 0.95rem;">
+            After the Fifth Circuit narrowed the injunction on October 5, 2023, State and USAID guidance clarified that agencies were no longer barred from communicating with platforms in concert with State—provided discussions remain non-coercive and focus on general trends or programmatic policy rather than specific posts.
+          </p>
+        </div>
+
+        <div class="figure-card">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="index-square">02</span>
+            <span class="tag tag-error">Statutory Limit</span>
+          </div>
+          <h3 class="subhead">FY 2024 Appropriations Sec. 7074(a)</h3>
+          <p style="font-size: 0.95rem;">
+            Flagged by General Counsel on April 5, 2024: funds appropriated to counter foreign propaganda and disinformation may <em>only</em> be used to counter efforts by foreign state and non-state actors abroad—requiring careful documentation when speaking with U.S.-headquartered platforms.
+          </p>
+        </div>
+
+        <div class="figure-card">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="index-square">03</span>
+            <span class="tag">Agency Protocol</span>
+          </div>
+          <h3 class="subhead">FAQ Q#16 &amp; Institutional Caution</h3>
+          <p style="font-size: 0.95rem;">
+            Under GC FAQ Q#16, leadership must remain in “listening mode,” avoid commitments, and redirect any content-moderation queries. Earlier, the July 2022 Administrator memo explicitly warned against mirroring the backlash surrounding DHS’s Disinformation Governance Board.
+          </p>
+        </div>
+      </div>
+
+      <!-- Interactive Constitutional & Statutory Guardrail Checker -->
+      <div class="figure-card" style="margin-top: var(--space-xl);">
+        <div style="border-bottom: var(--card-border); padding-bottom: var(--space-md);">
+          <span class="dossier-meta">Interactive Legal Protocol Explorer · GC Guidance &amp; Tab 2 FAQs</span>
+          <h3 class="subhead" style="margin-top: var(--space-xs);">Test the Constitutional &amp; Statutory Guardrails</h3>
+          <p class="kpi-note" style="margin-top: var(--space-xs);">
+            Select a documented engagement scenario below to inspect the applicable legal authority and mandated USAID response.
+          </p>
+        </div>
+
+        <div class="scenario-layout" style="margin-top: var(--space-md);">
+          <div class="scenario-list" role="group" aria-label="Legal guardrail scenarios">
+            <button type="button" class="scenario-btn" id="scen-0" aria-pressed="true" onclick="selectScenario(0)">
+              <span class="index-num">01</span>
+              <span>Platform asks what USAID thinks should be done about a group posting inflammatory language.</span>
+            </button>
+            <button type="button" class="scenario-btn" id="scen-1" aria-pressed="false" onclick="selectScenario(1)">
+              <span class="index-num">02</span>
+              <span>Belarusian media request USAID ask platforms to take down pro-regime “propaganda” channels.</span>
+            </button>
+            <button type="button" class="scenario-btn" id="scen-2" aria-pressed="false" onclick="selectScenario(2)">
+              <span class="index-num">03</span>
+              <span>USAID briefs Meta in Washington on foreign disinformation trends ahead of regional elections abroad.</span>
+            </button>
+            <button type="button" class="scenario-btn" id="scen-3" aria-pressed="false" onclick="selectScenario(3)">
+              <span class="index-num">04</span>
+              <span>Leadership receives a request to remove, retain, post, or promote a specific social media post.</span>
+            </button>
+            <button type="button" class="scenario-btn" id="scen-4" aria-pressed="false" onclick="selectScenario(4)">
+              <span class="index-num">05</span>
+              <span>USAID shares independent open-source forensic research on coordinated inauthentic bot networks.</span>
+            </button>
+          </div>
+
+          <div id="scenario-verdict" class="verdict-card" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PILLAR 04: DIGITAL HUMAN RIGHTS -->
+    <section id="pillar-rights" class="reveal-section" aria-labelledby="p4-heading">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">Pillar 04</span>
+          <span class="dossier-meta">Digital Human Rights · Supply, Demand &amp; Internet Freedom</span>
+        </div>
+        <span class="dossier-meta">Section 04 / 04</span>
+      </div>
+
+      <h2 id="p4-heading" class="section-title">
+        Protecting digital rights requires resisting both malign campaigns and speech-criminalizing laws
+      </h2>
+      <p class="standfirst">
+        Rather than countering propaganda with state-run counter-messaging, USAID’s development framework pairs independent journalism, citizen media literacy, and cybersecurity against authoritarian lawfare and internet blackouts.
+      </p>
+
+      <div class="editorial-split-reverse" style="margin-top: var(--space-xl);">
+        <aside class="aside-box" aria-label="Rights framework summary">
+          <span class="dossier-meta">Three-Pillar Media &amp; Rights Model</span>
+          <div style="display: flex; flex-direction: column; gap: var(--space-md);">
+            <div>
+              <span class="index-num">01 · SUPPLY SIDE</span>
+              <p style="font-size: 0.9375rem; margin-top: var(--space-xs);">
+                Sustaining independent outlets as viable businesses. In the Western Balkans, USAID’s Balkan Media Assistance program increased aggregate partner revenue by over 1,000% and audience reach by 70%. The Organized Crime and Corruption Reporting Project (OCCRP) reached nearly 40 million unique views in 2021.
+              </p>
+            </div>
+            <div>
+              <span class="index-num">02 · DEMAND SIDE</span>
+              <p style="font-size: 0.9375rem; margin-top: var(--space-xs);">
+                Building societal discernment before narratives take root. In Ukraine, IREX’s Learn to Discern curriculum and partner programming more than doubled the share of citizens accurately distinguishing true from false news between 2020 and 2021.
+              </p>
+            </div>
+            <div>
+              <span class="index-num">03 · ENABLING ENVIRONMENT &amp; VOICES</span>
+              <p style="font-size: 0.9375rem; margin-top: var(--space-xs);">
+                Opposing internet shutdowns (such as Cameroon’s 240-day blackout) and speech-criminalization laws. Under the interagency Voices initiative—highlighted at RightsCon Costa Rica in June 2023 with 70+ stakeholders—USAID defends activists targeted by lawfare, such as a Nicaraguan partner whose members received 9–13 year prison sentences after a two-year state disinformation and cyberattack campaign.
+              </p>
+            </div>
+          </div>
+        </aside>
+
+        <div class="card-wrapper">
+          <div class="card-inner card-inner-split">
+            <div class="figure-card">
+              <span class="dossier-meta">Ukraine Internews Survey</span>
+              <h3 class="subhead">Media Literacy Impact (2020 vs. 2021)</h3>
+              <p class="kpi-note">Share of Ukrainian respondents accurately identifying all three test stories vs. failing all three.</p>
+              <div class="chart-box">
+                <canvas id="ukraineChart" aria-label="Grouped bar chart showing Ukraine media literacy improvement from 2020 to 2021"></canvas>
+              </div>
+              <p class="chart-source">Source: USAID/Ukraine Media Programming Memo (Feb 14, 2022).</p>
+            </div>
+
+            <div class="figure-card">
+              <span class="dossier-meta">Oxford Internet Institute (COMPROP)</span>
+              <h3 class="subhead">Cyber Troop Account Vectors</h3>
+              <p class="kpi-note">Share of 70 countries with documented social manipulation using each account type (categories overlap).</p>
+              <div class="chart-box">
+                <canvas id="oiiChart" aria-label="Horizontal bar chart showing cyber troop account types across 70 countries"></canvas>
+              </div>
+              <p class="chart-source">Source: USAID Disinformation Primer (2020), citing OII 2019 report.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Information Resilience Council 5 Lines of Effort -->
+      <div class="figure-card" style="margin-top: var(--space-xl);">
+        <div>
+          <span class="dossier-meta">Institutional Architecture · August 2022 Kick-Off</span>
+          <h3 class="subhead" style="margin-top: var(--space-xs);">The Five Lines of Effort (LOEs) of USAID’s Information Resilience Council</h3>
+        </div>
+
+        <div class="loe-grid" role="group" aria-label="Information Resilience Council Lines of Effort">
+          <button type="button" class="loe-btn" id="loe-0" aria-pressed="true" onclick="selectLoe(0)">
+            <span class="index-num">LOE 01</span>
+            <span class="loe-btn-title">Programmatic Innovation</span>
+          </button>
+          <button type="button" class="loe-btn" id="loe-1" aria-pressed="false" onclick="selectLoe(1)">
+            <span class="index-num">LOE 02</span>
+            <span class="loe-btn-title">Strategic Comms</span>
+          </button>
+          <button type="button" class="loe-btn" id="loe-2" aria-pressed="false" onclick="selectLoe(2)">
+            <span class="index-num">LOE 03</span>
+            <span class="loe-btn-title">Operational Risk &amp; Security</span>
+          </button>
+          <button type="button" class="loe-btn" id="loe-3" aria-pressed="false" onclick="selectLoe(3)">
+            <span class="index-num">LOE 04</span>
+            <span class="loe-btn-title">External &amp; Tech Outreach</span>
+          </button>
+          <button type="button" class="loe-btn" id="loe-4" aria-pressed="false" onclick="selectLoe(4)">
+            <span class="index-num">LOE 05</span>
+            <span class="loe-btn-title">Ad Hoc Crisis Response</span>
+          </button>
+        </div>
+
+        <div id="loe-detail" class="aside-box" style="margin-top: var(--space-sm);" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- SOURCE CORPUS / INTERACTIVE ARCHIVE -->
+    <section id="archive" class="reveal-section" aria-labelledby="archive-heading">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">Source Corpus</span>
+          <span class="dossier-meta">Primary Document Inventory · 2020–2024</span>
+        </div>
+        <span class="dossier-meta" id="archive-count">Showing 16 of 16 Records</span>
+      </div>
+
+      <h2 id="archive-heading" class="section-title">Primary archival records analyzed in this project</h2>
+      <p class="standfirst">
+        Filter by analytical pillar or search across memoranda, meeting briefers, legal clearances, and field assessments.
+      </p>
+
+      <div class="figure-card" style="margin-top: var(--space-lg);">
+        <div class="control-row">
+          <div class="field-group">
+            <label for="archive-search" class="field-label">Search Title, Actor, or Subject</label>
+            <input type="search" id="archive-search" class="text-input" placeholder="e.g., Meta, 7074, Belarus, Alphabet, Ethiopia" oninput="renderArchiveTable()">
+          </div>
+          <div class="field-group">
+            <label for="archive-pillar" class="field-label">Filter by Analytical Pillar</label>
+            <select id="archive-pillar" class="select-input" onchange="renderArchiveTable()">
+              <option value="All">All Pillars</option>
+              <option value="Transparency">01 · Assistance Transparency</option>
+              <option value="Platforms">02 · Big Tech Engagement</option>
+              <option value="Oversight">03 · Constitutional Oversight</option>
+              <option value="Human Rights">04 · Digital Human Rights</option>
+            </select>
+          </div>
+          <button type="button" class="btn" onclick="resetArchiveFilters()">Reset Filters</button>
+        </div>
+
+        <div id="archive-table-wrap" class="table-wrap" style="margin-top: var(--space-md);">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Document &amp; Originating Office</th>
+                <th>Pillar</th>
+                <th>Core Analytical Takeaway</th>
+              </tr>
+            </thead>
+            <tbody id="archive-tbody"></tbody>
+          </table>
+        </div>
+
+        <div id="archive-empty" class="empty-state" style="display: none; margin-top: var(--space-md);">
+          <h3 class="subhead">No matching archival records</h3>
+          <p class="muted">No documents matched your current search term and pillar filter. Clear the filters to inspect all 16 indexed records.</p>
+          <button type="button" class="btn btn-primary" onclick="resetArchiveFilters()">Show All Records</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="dossier-footer">
+      <div>
+        <span class="dossier-meta">Methodology &amp; Grounding</span>
+        <p style="margin-top: var(--space-xs);">
+          This landing page synthesizes primary USAID and interagency documents dated 2020–2024, including Administrator Information Memos (DDI/DRG, AFR, E&amp;E, Asia), the Information Resilience Council kickoff package, Mission Submission Spotlight risk logs, General Counsel legal guidance (Missouri v. Biden and FY 2024 Sec. 7074), and bilateral meeting records with Meta, Alphabet, and Belarusian independent media.
+        </p>
+      </div>
+      <div>
+        <span class="dossier-meta">Project Coverage</span>
+        <p style="margin-top: var(--space-xs);">
+          Four pillars covered: Foreign Assistance Transparency, Big Tech Platform Engagement, Constitutional Oversight, and Digital Human Rights. Built with semantic HTML, standard CSS custom properties, and Chart.js.
+        </p>
+      </div>
+    </footer>
+
+  </main>
+
+  <script>
+    // Read CSS custom properties for Chart.js so no inline colors are hardcoded in JS
+    function getToken(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    // =========================================================================
+    // DATA: Mission Submission Spotlight (2022)
+    // =========================================================================
+    var missionRisks = [
+      {
+        country: `Ethiopia`,
+        bureau: `Africa`,
+        tag: `Conflict &amp; Health`,
+        risk: `Pro-government social and state media claimed USAID humanitarian assistance was used as political leverage and alleged humanitarians facilitated arms smuggling; Ethiopian public perception of the U.S. sharply declined.`,
+        treatment: `OTI launched ~15 activities supporting 83 radio shows, fact-checking 390+ news pieces, training 1,121 youth influencers, and producing biweekly social media monitoring reports shared with State GEC.`
+      },
+      {
+        country: `Zimbabwe`,
+        bureau: `Africa`,
+        tag: `Reputational Risk`,
+        risk: `Proliferation of negative news about the Mission and sanctions perceptions, coupled with demonstrations outside the embassy and arrests of human rights defenders, threatening staff safety and credibility.`,
+        treatment: `Developed a strategic communications plan highlighting positive results, avoided amplifying fake news ("neither confirming nor denying"), coordinated embassy donor responses, and tested secure virtual IP monitoring.`
+      },
+      {
+        country: `Libya`,
+        bureau: `Africa`,
+        tag: `Operating Space`,
+        risk: `Inconsistent application of laws, visa and banking restrictions, and partner harassment risk impairing the Mission's ability to implement assistance ahead of electoral cycles.`,
+        treatment: `Maintained open dialogue with local stakeholders, coordinated across international donors, and utilized diplomatic channels to preserve civic operating space.`
+      },
+      {
+        country: `Nepal`,
+        bureau: `Asia`,
+        tag: `MCC &amp; PRC Narratives`,
+        risk: `Intensely politicized anti-MCC sentiments; a photo of a USAID partner banner on a PRC-funded road segment went viral on social media and in the Kathmandu Post, questioning USAID’s role in internal affairs.`,
+        treatment: `Coordinated joint responses with Embassy Public Affairs, provided legal analysis via CS:MAP so journalists could safely report on PRC projects, and engaged DDI/DRG for ecosystem-wide resilience tools.`
+      },
+      {
+        country: `Burma (Myanmar)`,
+        bureau: `Asia`,
+        tag: `Surveillance &amp; Blackouts`,
+        risk: `Military regime throttling, blocking, or monitoring internet usage impairs Mission and partner operations while exposing staff and civil society to surveillance.`,
+        treatment: `Partners shifted to encrypted communications and virtual meetings, limited in-person gatherings, safeguarded sensitive program details, and maintained risk mitigation plans for mandatory regime interactions.`
+      },
+      {
+        country: `Bangladesh`,
+        bureau: `Asia`,
+        tag: `Electoral Safety`,
+        risk: `Risk of pre- and post-election political violence and shrinking democratic space threatening USAID and implementing partner staff safety and program delivery.`,
+        treatment: `Supported human rights, legal-aid services, and digital access to watchdog information while strengthening youth and women's civic leadership.`
+      },
+      {
+        country: `Belarus (Exiled Media)`,
+        bureau: `Europe & Eurasia`,
+        tag: `Lawfare &amp; Extremist Labels`,
+        risk: `Lukashenka regime labeled independent media and USAID partners as "extremist"—exposing subscribers to imprisonment—while blocking online portals and detaining journalists.`,
+        treatment: `Supported exiled portals (Zerkalo, Nasha Niva, Press Club Belarus) via the $14.99M Media Activity and advocated directly to Meta and Google regarding algorithmic strikes and Belarusian language blocks.`
+      },
+      {
+        country: `Georgia`,
+        bureau: `Europe & Eurasia`,
+        tag: `Whole-of-Society`,
+        risk: `Anti-Western disinformation targeting USAID programs and beneficiaries erodes public trust, compounded by cyberattacks on government and civil-society partners.`,
+        treatment: `Launched a "whole-of-society" resilience program uniting data scientists, media, religious figures, and artists, while upgrading partner hardware, software, and cyber hygiene via APEX and ISC.`
+      },
+      {
+        country: `Moldova`,
+        bureau: `Europe & Eurasia`,
+        tag: `Kremlin &amp; PRC Pressure`,
+        risk: `Russian mass media and malign financial influence seeking to polarize citizens, undermine EU integration, and erode confidence in Western development assistance.`,
+        treatment: `Funded independent journalism, national fact-checking coalitions, STEM talent retention, and admission of vetted outlets into Meta’s Trusted Partner and Cross Check programs.`
+      },
+      {
+        country: `Brazil &amp; West Bank/Gaza`,
+        bureau: `LAC & Middle East`,
+        tag: `Staff &amp; Perception Risks`,
+        risk: `In hostile environments, leaked personal staff data and intimidation threaten personnel safety (LAC); in West Bank &amp; Gaza, normalization perceptions threatened MEPPA/BREB participation.`,
+        treatment: `Engaged Regional Security Offices (RSO), GC/DOJ legal protections, and Staff Care counseling (LAC); expanded local co-creation outreach and in-house SMEs to clarify program goals (Middle East).`
+      }
+    ];
+
+    // =========================================================================
+    // DATA: Big Tech Platform Engagement Dossiers
+    // =========================================================================
+    var platformDossiers = {
+      'meta-lac': {
+        badge: `April 9, 2024 Leadership Briefer`,
+        title: `Meta Engagement in Mexico, Central America &amp; the Caribbean`,
+        summary: `Following three years of LAC Bureau engagement, Meta’s Public Policy Director Iñigo Fernandez Baptista and Sandra Luff met LAC/DAA Mileydi Guilarte and Vera Zakem to review regional workstreams on migration root causes, MSME digitization, and 2024 election integrity.`,
+        facts: [
+          {
+            num: `01`,
+            heading: `Central America Forward (CAF) Economic Pledge`,
+            detail: `Under VPOTUS’s March 25, 2024 $1B announcement, Meta committed to a 3-year program training 250,000 youth, entrepreneurs, and small business owners in El Salvador, Guatemala, and Honduras by July 2025, plus helping 9,000+ women-led SMEs adopt AR/immersive commerce.`
+          },
+          {
+            num: `02`,
+            heading: `Southern Mexico &amp; Indigenous Outreach`,
+            detail: `At "MetaDay" in Villahermosa, Tabasco (August 30, 2023), Meta highlighted digitizing 700+ small businesses on WhatsApp, Instagram, and Facebook—including trainings in indigenous languages reaching 300 indigenous community members.`
+          },
+          {
+            num: `03`,
+            heading: `Nicaragua Emergency Technical Recoveries`,
+            detail: `Due to restricted operating conditions, USAID worked through a Digital Security IP on 13 emergency cases affecting nearly 1 million audience members—including rapid recovery of an exiled media partner’s hacked Facebook account serving 300,000 Nicaraguans.`
+          },
+          {
+            num: `04`,
+            heading: `2024 Election Monitoring &amp; Guatemala Feedback`,
+            detail: `USAID tracked upcoming elections in the Dominican Republic (May 19), Mexico (June 2), and Venezuela (July 28), while asking Meta how it adapted CSO trainings after June 2023 feedback that its Guatemala IRI session was too basic on digital intimidation.`
+          }
+        ],
+        metrics: [
+          { label: `Youth &amp; MSME Training Target`, val: `250,000` },
+          { label: `Women-Led SMEs Supported`, val: `9,000+` },
+          { label: `Nicaragua Emergency Cases`, val: `13 (~1M reach)` },
+          { label: `2024 Regional Elections Tracked`, val: `3 Countries` }
+        ]
+      },
+      'meta-ee': {
+        badge: `Sept 2023 &amp; Jan 2024 Briefers`,
+        title: `Belarusian Exiled Media &amp; Russian Sanctions Side-Effects`,
+        summary: `Interviews with 11 Belarusian organizations (Zerkalo, Nasha Niva, Press Club Belarus, Internews) and USAID’s Russia Big Tech Engagement Plan exposed severe unintended consequences of platform policies on democratic actors.`,
+        facts: [
+          {
+            num: `01`,
+            heading: `Algorithmic Strikes Slashing Organic Reach`,
+            detail: `Broadly enforced Meta Terms of Service algorithms misinterpreted Belarusian slang and news context; three notifications triggered page restrictions dropping organic reach from 3 million to 100,000 in a single month.`
+          },
+          {
+            num: `02`,
+            heading: `Ad Library Exposure Risk for Activists`,
+            detail: `Meta’s 7-year public Ad Library requires national IDs and domestic bank payments for social/political ads. Partners feared the Belarusian regime would use Ad Library identities to detain and persecute page administrators.`
+          },
+          {
+            num: `03`,
+            heading: `Google Belarusian Language Exclusion`,
+            detail: `Exiled outlets could not run small-dollar ads in Belarusian on Google Search or YouTube ("unsupported language" blocks) and faced 1–3 day appeal delays on "sensitive events." Google added Belarusian to its H2 2023 product calendar.`
+          },
+          {
+            num: `04`,
+            heading: `Russia Sanctions "Censorship From Two Sides"`,
+            detail: `Sanctions compliance and denial-of-service policies blocked anti-war Russian CSOs from advertising inside Russia, while regime actors bypassed blocks via dual citizenship. USAID proposed a vetted "inclusion list" for Meta’s Cross Check program.`
+          }
+        ],
+        metrics: [
+          { label: `Zerkalo Monthly Video Views`, val: `60M+` },
+          { label: `Reach Drop After 3 Strikes`, val: `3M to 100K` },
+          { label: `Ad Library Retention Window`, val: `7 Years` },
+          { label: `TMA Belarus Program Budget`, val: `$14.99M` }
+        ]
+      },
+      'alphabet': {
+        badge: `Dec 7, 2022 Interagency Briefing`,
+        title: `Alphabet / Google Trust &amp; Safety and Threat Analysis Group (TAG)`,
+        summary: `Alphabet VP Laurie Richardson and TAG Director Shane Huntley briefed State, USAID (Vera Zakem), and DHS on lessons from the 2022 U.S. and Brazil elections and preparations for 2023–2024 global elections.`,
+        facts: [
+          {
+            num: `01`,
+            heading: `Tracing ~270 Global Cyber Threat Actors`,
+            detail: `Rather than manually reviewing every borderline video, TAG traces threat signatures linked to government-backed actors, cyber threats, and non-governmental groups (such as China-linked Dragonbridge) and feeds them to Trust &amp; Safety.`
+          },
+          {
+            num: `02`,
+            heading: `Brazil Coordinated Influence Takedowns`,
+            detail: `In its Q4 2022 report, Google TAG terminated 76 YouTube channels linked to coordinated Brazilian-Portuguese influence operations supporting President Jair Bolsonaro.`
+          },
+          {
+            num: `03`,
+            heading: `Election Worker PII Removal &amp; Language Gaps`,
+            detail: `Alphabet introduced tools allowing individuals in certain regions to remove personally identifiable information (PII) from Google Search and agreed to explore cooperative programming for vulnerable non-priority languages and Spanish disinformation.`
+          },
+          {
+            num: `04`,
+            heading: `2023–2024 Priority Elections &amp; Red Teaming`,
+            detail: `Alphabet flagged Argentina, Nigeria, and Poland (2023) as testing grounds for tactics ahead of the U.S., European Parliament, and India (2024), and proposed a joint red-teaming hackathon with State and USAID.`
+          }
+        ],
+        metrics: [
+          { label: `Cyber Threat Actors Tracked`, val: `~270` },
+          { label: `Brazil Channels Terminated`, val: `76` },
+          { label: `2023–2024 Priority Polls`, val: `6 Major` },
+          { label: `Jigsaw Youth Insight`, val: `Comment-driven` }
+        ]
+      },
+      'philippines': {
+        badge: `Aug 2021 ASOG Notes &amp; Aug 2022 Handout`,
+        title: `Philippines 2022 Election Enforcement &amp; Civil Society Research`,
+        summary: `Beginning one year ahead of the May 2022 Philippine elections, Meta deployed automated Filipino-language classifiers and coordinated with COMELEC and USAID-linked academic partners like ASOG/PARTICIPATE.`,
+        facts: [
+          {
+            num: `01`,
+            heading: `Inauthentic Behavior Cluster Takedowns`,
+            detail: `Ahead of election day, investigative teams removed ~10,000 accounts initially and used automated detection plus expert review to action over 15,000 accounts across spammy clusters averaging under six months old.`
+          },
+          {
+            num: `02`,
+            heading: `Political Ad Authorization &amp; Disclaimers`,
+            detail: `During the Feb 8–May 7, 2022 campaign period, Meta rejected 68,000 ad submissions targeted to the Philippines for failing to complete authorization or attach "Paid for by" disclaimers.`
+          },
+          {
+            num: `03`,
+            heading: `COMELEC Voter Information Campaigns`,
+            detail: `Feed-top Voter Registration and Election Day reminders in partnership with COMELEC, Vote Pilipinas, and Magparehistro ka! generated 5.5 million clicks.`
+          },
+          {
+            num: `04`,
+            heading: `Exploratory Academic Collaboration (ASOG/USAID)`,
+            detail: `In August 2021 Zoom discussions with USAID present, Ateneo School of Government (ASOG) and Facebook explored split-testing voter education ads, a fake-news quiz app, and digital literacy in BARMM.`
+          }
+        ],
+        metrics: [
+          { label: `IB Accounts Actioned`, val: `15,000+` },
+          { label: `Rejected Political Ads`, val: `68,000` },
+          { label: `Voter Reminder Clicks`, val: `5.5M` },
+          { label: `Prep Lead Time`, val: `12 Months` }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // DATA: Constitutional & Statutory Guardrail Scenarios
+    // =========================================================================
+    var guardrailScenarios = [
+      {
+        status: `Redirect Required`,
+        statusClass: `tag-error`,
+        title: `Platform asks USAID what to do about inflammatory posts`,
+        authority: `GC Guidance Tab 2 · FAQ Q#16 &amp; Missouri v. Biden (23 STATE 108554)`,
+        rule: `Under General Counsel guidance, USAID may not direct or advise a social media company on whether to remove, retain, demote, or moderate specific posts or groups.`,
+        protocol: `Execute an immediate conversational redirect: "Thanks for raising this. Protecting civil society organizations and human rights defenders is a priority for us. We appreciate your attention to these issues and your work with civil society around digital repression."`
+      },
+      {
+        status: `Statutory &amp; Policy Prohibition`,
+        statusClass: `tag-error`,
+        title: `Exiled outlets request takedowns of pro-regime channels`,
+        authority: `U.S. Government Policy · Sept 2023 Belarus Briefer (Challenge #4)`,
+        rule: `While partners frequently request a mechanism to report propaganda channels, U.S. Government policy strictly prohibits USAID from asking platforms for specific content or account takedowns.`,
+        protocol: `Support independent forensic capacity instead (such as DFRLab Digital Sherlocks or local research reports on coordinated inauthentic behavior), and share published independent analysis for platforms to review independently against their own Terms of Service.`
+      },
+      {
+        status: `Permitted with Guardrails`,
+        statusClass: `tag-positive`,
+        title: `Leadership briefing on foreign election trends abroad`,
+        authority: `FY 2024 Appropriations Sec. 7074(a) &amp; 5th Circuit Narrowed Injunction`,
+        rule: `Following Missouri v. Biden, USAID is not prohibited from discussing general trends, country conditions, or programmatic resilience in concert with State—provided activities strictly counter foreign state/non-state actors abroad under Sec. 7074(a).`,
+        protocol: `Remain in "listening mode" at leadership level, avoid firm commitments without SME review, and explicitly document the foreign-abroad programmatic nexus in meeting records.`
+      },
+      {
+        status: `Hard Constitutional &amp; Legal Boundary`,
+        statusClass: `tag-error`,
+        title: `Request to remove, retain, post, or promote a specific post`,
+        authority: `GC Pre-Meeting Guardrails (April 2024) · First Amendment / Injunction Compliance`,
+        rule: `Any government request touching on the removal, retention, posting, or amplification of specific user content constitutes a legal "landmine" outside permitted agency communications.`,
+        protocol: `Decline to engage on post-level moderation decisions, table or redirect the discussion to general policy trends, and consult GC/RLO immediately if sensitive operational questions persist.`
+      },
+      {
+        status: `Permitted Programmatic Action`,
+        statusClass: `tag-positive`,
+        title: `Sharing independent forensic reports &amp; inclusion lists`,
+        authority: `Sept 2023 Belarus Briefer · March 2023 Russia Action Plan`,
+        rule: `USAID can share verified independent research on bot networks and coordinate "inclusion lists" of vetted local media outlets (via Trusted Partners like Internews) so platforms can reduce mistaken algorithmic bans.`,
+        protocol: `Ensure inclusion lists are maintained by local partners or implementing mechanisms, framed around platform self-enforcement of existing Terms of Service without dictating outcomes.`
+      }
+    ];
+
+    // =========================================================================
+    // DATA: Information Resilience Council 5 Lines of Effort
+    // =========================================================================
+    var loeData = [
+      {
+        code: `LOE 01`,
+        title: `Enhance and Expand Programmatic Approaches &amp; Innovation`,
+        owner: `DDI/DRG &amp; Regional Missions`,
+        summary: `Catalog all Agency MDM programming across health, climate, food security, and democracy; conduct Mission interviews for a common operating picture; and launch cross-sector pilots that build societal resilience before campaigns strike.`
+      },
+      {
+        code: `LOE 02`,
+        title: `Optimize Strategic Communications Upstream ("Out Front")`,
+        owner: `LPA, Missions &amp; DRG`,
+        summary: `Shift from reactive denial to proactive pre-bunking, crisis communications guidance, and creative formats—exemplified by the USAID/Kenya food-security pilot pushing back against PRC and Kremlin food-crisis narratives—while weighing authenticity concerns around paid ads.`
+      },
+      {
+        code: `LOE 03`,
+        title: `Reduce Operational Risk to Missions, Staff &amp; Partners`,
+        owner: `SEC, ITR Cybersecurity &amp; IR Council`,
+        summary: `Establish baseline threat assessments and centralized incident reporting ("hotline") to track disinformation and cyberattacks targeting staff and IPs—such as the two-year smear and lawfare campaign against a Nicaraguan partner.`
+      },
+      {
+        code: `LOE 04`,
+        title: `Strengthen Interagency, Congressional &amp; Tech Sector Outreach`,
+        owner: `Chief Digital Democracy Officer &amp; B/IOs`,
+        summary: `Deconflict with DoD, State/GEC, and NSC IPCs; establish bipartisan Hill engagement around Sec. 7074 compliance; launch an implementing-partner Community of Practice; and formalize policy channels with Meta, Google, and Microsoft.`
+      },
+      {
+        code: `LOE 05`,
+        title: `Stand Up an Ad Hoc Crisis Response Capability`,
+        owner: `IR Council Rapid Working Group`,
+        summary: `Create flexible surge capacity—leveraging rapid mechanisms like DRG's Human Rights Support Mechanism and ITR's Digital APEX cybersecurity contract—to respond when sudden disinformation or cyber crises hit field Missions.`
+      }
+    ];
+
+    // =========================================================================
+    // DATA: Primary Source Corpus Inventory
+    // =========================================================================
+    var archiveDocs = [
+      {
+        date: `2024-04-09`,
+        title: `LAC/DAA Mileydi Guilarte Meeting Briefer with Meta`,
+        office: `LAC/RSD/DRG &amp; GC/DDE`,
+        pillar: `Platforms`,
+        takeaway: `Outlines Central America Forward ($1B / 250K training pledge), 2024 regional elections, Nicaragua account recoveries, and GC redirect guardrails under Sec. 7074(a).`
+      },
+      {
+        date: `2024-04-05`,
+        title: `General Counsel Guidance on Social Media Engagements (Tab 2)`,
+        office: `USAID Office of General Counsel`,
+        pillar: `Oversight`,
+        takeaway: `Applies 23 STATE 108554 (Missouri v. Biden), FAQ Q#16 listening mode, and FY 2024 Appropriations Sec. 7074(a) foreign-only funding restriction.`
+      },
+      {
+        date: `2024-01-01`,
+        title: `Belarusian Independent Media &amp; BigTech Briefing Paper`,
+        office: `Belarus Media Stakeholders / USAID`,
+        pillar: `Platforms`,
+        takeaway: `Documents productive dialogue channels with Meta, Google, Apple, and Cloudflare contrasted with absent channels to X, TikTok, and Telegram.`
+      },
+      {
+        date: `2023-09-08`,
+        title: `Roundtable Briefer: Belarusian Independent Media &amp; American Tech`,
+        office: `USAID/Belarus &amp; E&amp;E Bureau`,
+        pillar: `Human Rights`,
+        takeaway: `Details algorithmic reach drops (3M to 100K), Ad Library ID exposure risks, Google Belarusian language blocks, and Cross Check inclusion-list solutions.`
+      },
+      {
+        date: `2023-06-28`,
+        title: `Guatemala Meta/IRI Election Training Feedback Exchange (Tab 3)`,
+        office: `USAID/LAC &amp; Meta Public Policy`,
+        pillar: `Platforms`,
+        takeaway: `Conveys CSO feedback that May 2023 Guatemala training was too basic on digital intimidation and mis/disinformation, recommending pre-training surveys.`
+      },
+      {
+        date: `2023-06-20`,
+        title: `Big Tech Engagement Action Plan (Russia Sanctions &amp; Tech)`,
+        office: `USAID E&amp;E / DDI`,
+        pillar: `Oversight`,
+        takeaway: `Addresses unintended censorship of anti-war Russian CSOs from sanctions denial-of-service policies and proposes an NSC sub-IPC unified tech policy.`
+      },
+      {
+        date: `2022-12-19`,
+        title: `Meta Call Prep: Moldova, Global Elections &amp; Resilience Pilots`,
+        office: `Office of Chief Digital Democracy Officer`,
+        pillar: `Platforms`,
+        takeaway: `Probes Meta on Trusted Partner escalation for Moldova, 2023–2024 developing-country election plans, and Telus moderation languages in Bulgaria.`
+      },
+      {
+        date: `2022-12-07`,
+        title: `Alphabet Global Election Protection Briefing Readout`,
+        office: `State GEC, USAID DDI/DRG &amp; DHS`,
+        pillar: `Platforms`,
+        takeaway: `TAG tracking ~270 threat actors, 76 Brazil YouTube terminations, Dragonbridge exposure, PII removal for election workers, and joint red-teaming proposal.`
+      },
+      {
+        date: `2022-11-09`,
+        title: `Internal Feedback on MDM Response Memo &amp; GEC Data Utility`,
+        office: `DDI/DRG &amp; Executive Secretariat`,
+        pillar: `Transparency`,
+        takeaway: `Reveals Missions rarely use State GEC-IQ data due to relevance/timing gaps and cautions against paid social ads appearing inauthentic.`
+      },
+      {
+        date: `2022-08-19`,
+        title: `Information Resilience Council Kick-Off Briefer &amp; Mission Spotlight`,
+        office: `DA Coleman &amp; DDI/DRG`,
+        pillar: `Transparency`,
+        takeaway: `Establishes the 5 IR Council Lines of Effort and documents 27.4% of global USAID Missions reporting active mis/dis/mal-information risks.`
+      },
+      {
+        date: `2022-08-05`,
+        title: `2022 Philippines Post-Elections Platform Handout`,
+        office: `Meta (Embargoed Press Handout)`,
+        pillar: `Platforms`,
+        takeaway: `Reports 15,000+ Inauthentic Behavior accounts actioned, 68,000 rejected political ad submissions, and 5.5M clicks on COMELEC voter reminders.`
+      },
+      {
+        date: `2022-07-11`,
+        title: `Information Memo: USAID Initial Response to Disinformation`,
+        office: `DDI/DRG to Administrator Power`,
+        pillar: `Oversight`,
+        takeaway: `Synthesizes May 2022 workshop (50 participants, 100+ surveys), Nicaragua CSO lawfare case (9–13 yr sentences), and DHS Governance Board cautionary note.`
+      },
+      {
+        date: `2022-02-22`,
+        title: `Info Memo: USAID Response to Disinformation Across Bureaus`,
+        office: `A/AID Senior National Security Advisor`,
+        pillar: `Transparency`,
+        takeaway: `Four regional case studies (Ethiopia, Ukraine, Central Asia, Nepal) highlighting interagency coordination gaps and Ukraine media literacy gains (11% to 24%).`
+      },
+      {
+        date: `2021-11-05`,
+        title: `Digital Development Topic Brief (USAID Digital Strategy 2020–2024)`,
+        office: `DDI/ITR Technology Division`,
+        pillar: `Transparency`,
+        takeaway: `Documents less than $5M in FY21 discretionary digital programming versus $82M annual strategy requirement and systematic PRC digital infrastructure dominance.`
+      },
+      {
+        date: `2021-08-06`,
+        title: `ASOG/PARTICIPATE and Facebook Exploratory Meeting Notes`,
+        office: `USAID, ASOG &amp; Facebook Philippines`,
+        pillar: `Platforms`,
+        takeaway: `Explores voter education ad split-testing, a public fake-news quiz app, COMELEC capacity building, and digital literacy in BARMM ahead of 2022 elections.`
+      },
+      {
+        date: `2020-02-01`,
+        title: `USAID Disinformation Primer`,
+        office: `DDI/DRG Civil Society &amp; Media`,
+        pillar: `Human Rights`,
+        takeaway: `Defines supply, demand, and enabling-environment interventions; catalogs internet shutdowns, deepfakes, OII cyber troop vectors, and speech-law risks.`
+      }
+    ];
+
+    // =========================================================================
+    // RENDERERS & HANDLERS (Hoisted function declarations)
+    // =========================================================================
+    function filterMissions(bureau) {
+      var btnMap = {
+        'All': 'bureau-all',
+        'Africa': 'bureau-afr',
+        'Asia': 'bureau-asia',
+        'Europe & Eurasia': 'bureau-ee',
+        'LAC & Middle East': 'bureau-lac'
+      };
+      var keys = Object.keys(btnMap);
+      for (var i = 0; i < keys.length; i++) {
+        var bEl = document.getElementById(btnMap[keys[i]]);
+        if (bEl) {
+          bEl.setAttribute('aria-pressed', keys[i] === bureau ? 'true' : 'false');
+        }
+      }
+
+      var container = document.getElementById('mission-grid');
+      if (!container) return;
+
+      var items = missionRisks.filter(function(item) {
+        return bureau === 'All' || item.bureau === bureau;
+      });
+
+      var html = items.map(function(m) {
+        return `
+          <article class="mission-card">
+            <div class="mission-head">
+              <div>
+                <h4 class="mission-country">${m.country}</h4>
+                <span class="dossier-meta">${m.bureau}</span>
+              </div>
+              <span class="tag">${m.tag}</span>
+            </div>
+            <div>
+              <span class="mission-block-label">Documented Risk</span>
+              <p class="mission-text" style="margin-top: var(--space-xs);">${m.risk}</p>
+            </div>
+            <div>
+              <span class="mission-block-label">Mission Treatment</span>
+              <p class="mission-text" style="margin-top: var(--space-xs);">${m.treatment}</p>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      container.innerHTML = html;
+    }
+
+    function selectPlatform(key) {
+      var btnIds = {
+        'meta-lac': 'plat-meta-lac',
+        'meta-ee': 'plat-meta-ee',
+        'alphabet': 'plat-alphabet',
+        'philippines': 'plat-ph'
+      };
+      var keys = Object.keys(btnIds);
+      for (var i = 0; i < keys.length; i++) {
+        var btn = document.getElementById(btnIds[keys[i]]);
+        if (btn) {
+          btn.setAttribute('aria-pressed', keys[i] === key ? 'true' : 'false');
+        }
+      }
+
+      var data = platformDossiers[key];
+      var target = document.getElementById('platform-content');
+      if (!data || !target) return;
+
+      var factsHtml = data.facts.map(function(f) {
+        return `
+          <li class="fact-item">
+            <span class="index-square">${f.num}</span>
+            <div>
+              <h4 style="font-weight: 600; font-size: 1rem; color: var(--on-surface);">${f.heading}</h4>
+              <p style="font-size: 0.9375rem; color: var(--on-surface-variant); margin-top: var(--space-xs);">${f.detail}</p>
+            </div>
+          </li>
+        `;
+      }).join('');
+
+      var metricsHtml = data.metrics.map(function(m) {
+        return `
+          <div style="border-bottom: var(--card-border); padding-bottom: var(--space-sm); display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-md);">
+            <span class="dossier-meta">${m.label}</span>
+            <span style="font-family: var(--font-headline); font-weight: 600; font-size: 1.35rem; font-variant-numeric: tabular-nums; color: var(--on-surface);">${m.val}</span>
+          </div>
+        `;
+      }).join('');
+
+      target.innerHTML = `
+        <div>
+          <span class="tag tag-secondary">${data.badge}</span>
+          <h4 class="subhead" style="margin-top: var(--space-sm);">${data.title}</h4>
+          <p style="font-size: 0.95rem; color: var(--on-surface-variant); margin-top: var(--space-xs); margin-bottom: var(--space-lg);">${data.summary}</p>
+          <ul class="fact-list">${factsHtml}</ul>
+        </div>
+        <div class="aside-box">
+          <span class="dossier-meta">Documented Benchmarks</span>
+          <div style="display: flex; flex-direction: column; gap: var(--space-md); margin-top: var(--space-xs);">
+            ${metricsHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function selectScenario(idx) {
+      for (var i = 0; i < guardrailScenarios.length; i++) {
+        var btn = document.getElementById('scen-' + i);
+        if (btn) {
+          btn.setAttribute('aria-pressed', i === idx ? 'true' : 'false');
+        }
+      }
+
+      var item = guardrailScenarios[idx];
+      var panel = document.getElementById('scenario-verdict');
+      if (!item || !panel) return;
+
+      panel.innerHTML = `
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+          <span class="dossier-meta">Compliance Determination</span>
+          <span class="tag ${item.statusClass}">${item.status}</span>
+        </div>
+        <h4 class="subhead">${item.title}</h4>
+        <div>
+          <span class="mission-block-label">Legal &amp; Constitutional Rule</span>
+          <p style="font-size: 0.95rem; margin-top: var(--space-xs);">${item.rule}</p>
+        </div>
+        <div class="aside-box" style="padding: var(--space-md);">
+          <span class="mission-block-label">Mandated USAID Protocol</span>
+          <p style="font-size: 0.9375rem; margin-top: var(--space-xs);">${item.protocol}</p>
+        </div>
+        <div class="verdict-meta-grid">
+          <div>
+            <span class="dossier-meta">Controlling Authority</span>
+            <p style="font-size: 0.875rem; font-weight: 600; margin-top: var(--space-xs);">${item.authority}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectLoe(idx) {
+      for (var i = 0; i < loeData.length; i++) {
+        var btn = document.getElementById('loe-' + i);
+        if (btn) {
+          btn.setAttribute('aria-pressed', i === idx ? 'true' : 'false');
+        }
+      }
+      var item = loeData[idx];
+      var panel = document.getElementById('loe-detail');
+      if (!item || !panel) return;
+
+      panel.innerHTML = `
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+          <span class="dossier-meta">${item.code} · Lead: ${item.owner}</span>
+          <span class="tag tag-secondary">IR Council Mandate</span>
+        </div>
+        <h4 class="subhead">${item.title}</h4>
+        <p style="font-size: 0.95rem; max-width: 72ch;">${item.summary}</p>
+      `;
+    }
+
+    function renderArchiveTable() {
+      var searchEl = document.getElementById('archive-search');
+      var pillarEl = document.getElementById('archive-pillar');
+      var tbody = document.getElementById('archive-tbody');
+      var countEl = document.getElementById('archive-count');
+      var tableWrap = document.getElementById('archive-table-wrap');
+      var emptyEl = document.getElementById('archive-empty');
+
+      if (!searchEl || !pillarEl || !tbody) return;
+
+      var query = searchEl.value.trim().toLowerCase();
+      var pillar = pillarEl.value;
+
+      var filtered = archiveDocs.filter(function(doc) {
+        var matchesPillar = pillar === 'All' || doc.pillar === pillar;
+        var hay = (doc.title + ' ' + doc.office + ' ' + doc.takeaway + ' ' + doc.date).toLowerCase();
+        var matchesQuery = !query || hay.indexOf(query) !== -1;
+        return matchesPillar && matchesQuery;
+      });
+
+      if (countEl) {
+        countEl.textContent = `Showing ${filtered.length} of ${archiveDocs.length} Records`;
+      }
+
+      if (filtered.length === 0) {
+        if (tableWrap) tableWrap.style.display = 'none';
+        if (emptyEl) emptyEl.style.display = 'flex';
+        return;
+      }
+
+      if (tableWrap) tableWrap.style.display = 'block';
+      if (emptyEl) emptyEl.style.display = 'none';
+
+      var tagClassMap = {
+        'Transparency': 'tag-secondary',
+        'Platforms': 'tag',
+        'Oversight': 'tag-error',
+        'Human Rights': 'tag-positive'
+      };
+
+      tbody.innerHTML = filtered.map(function(doc) {
+        var tClass = tagClassMap[doc.pillar] || 'tag';
+        return `
+          <tr>
+            <td class="doc-date">${doc.date}</td>
+            <td>
+              <div style="font-weight: 600; color: var(--on-surface);">${doc.title}</div>
+              <div class="dossier-meta" style="margin-top: var(--space-xs);">${doc.office}</div>
+            </td>
+            <td><span class="tag ${tClass}">${doc.pillar}</span></td>
+            <td>${doc.takeaway}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function resetArchiveFilters() {
+      var searchEl = document.getElementById('archive-search');
+      var pillarEl = document.getElementById('archive-pillar');
+      if (searchEl) searchEl.value = '';
+      if (pillarEl) pillarEl.value = 'All';
+      renderArchiveTable();
+    }
+
+    // =========================================================================
+    // CHARTS INITIALIZATION (Chart.js)
+    // =========================================================================
+    function initCharts() {
+      if (typeof Chart === 'undefined') return;
+
+      var fontBody = getToken('--font-body');
+      var fontLabel = getToken('--font-label');
+      var ink = getToken('--on-surface');
+      var muted = getToken('--on-surface-variant');
+      var gridColor = getToken('--outline-variant');
+      var data1 = getToken('--data-1');
+      var data2 = getToken('--data-2');
+      var data3 = getToken('--data-3');
+      var data4 = getToken('--data-4');
+      var contextColor = getToken('--data-context');
+
+      Chart.defaults.font.family = fontBody;
+      Chart.defaults.color = muted;
+
+      // 1. Funding Chart
+      var fundingCanvas = document.getElementById('fundingChart');
+      if (fundingCanvas) {
+        new Chart(fundingCanvas, {
+          type: 'bar',
+          data: {
+            labels: [
+              `Digital Strategy Annual Need`,
+              `Central Asia MediaCAMP (5-yr)`,
+              `Belarus Media Activity (TMA)`,
+              `ITR Tech Div. Program (FY21)`,
+              `Central Asia Counter-Disinfo`
+            ],
+            datasets: [{
+              label: `USD ($ Millions)`,
+              data: [82.0, 15.0, 14.99, 5.0, 3.9],
+              backgroundColor: [contextColor, data1, data1, data4, data2],
+              borderRadius: 3
+            }]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: function(ctx) {
+                    return ` $${ctx.parsed.x}M`;
+                  }
+                }
+              }
+            },
+            scales: {
+              x: {
+                grid: { color: gridColor },
+                ticks: {
+                  font: { family: fontLabel, size: 11 },
+                  callback: function(v) { return `$${v}M`; }
+                }
+              },
+              y: {
+                grid: { display: false },
+                ticks: {
+                  color: ink,
+                  font: { family: fontBody, size: 12, weight: 500 }
+                }
+              }
+            }
+          }
+        });
+      }
+
+      // 2. Ukraine Media Literacy Chart
+      var ukraineCanvas = document.getElementById('ukraineChart');
+      if (ukraineCanvas) {
+        new Chart(ukraineCanvas, {
+          type: 'bar',
+          data: {
+            labels: [`Identified All 3 Correctly`, `Failed All 3 Stories`],
+            datasets: [
+              {
+                label: `2020 Baseline`,
+                data: [11, 32],
+                backgroundColor: contextColor,
+                borderRadius: 3
+              },
+              {
+                label: `2021 Follow-Up`,
+                data: [24, 6],
+                backgroundColor: [data3, data1],
+                borderRadius: 3
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                position: 'bottom',
+                labels: {
+                  font: { family: fontLabel, size: 11 },
+                  color: ink
+                }
+              },
+              tooltip: {
+                callbacks: {
+                  label: function(ctx) {
+                    return ` ${ctx.dataset.label}: ${ctx.parsed.y}%`;
+                  }
+                }
+              }
+            },
+            scales: {
+              y: {
+                beginAtZero: true,
+                max: 40,
+                grid: { color: gridColor },
+                ticks: {
+                  font: { family: fontLabel, size: 11 },
+                  callback: function(v) { return `${v}%`; }
+                }
+              },
+              x: {
+                grid: { display: false },
+                ticks: {
+                  color: ink,
+                  font: { family: fontBody, size: 12, weight: 600 }
+                }
+              }
+            }
+          }
+        });
+      }
+
+      // 3. OII Cyber Troop Account Vectors Chart
+      var oiiCanvas = document.getElementById('oiiChart');
+      if (oiiCanvas) {
+        new Chart(oiiCanvas, {
+          type: 'bar',
+          data: {
+            labels: [
+              `Human Accounts`,
+              `Cyborg (Bot + Human)`,
+              `Automated Bot Accounts`,
+              `Hacked / Stolen Accounts`
+            ],
+            datasets: [{
+              label: `% of 70 Countries Observed`,
+              data: [87, 11, 7, 7],
+              backgroundColor: [data1, data2, data3, data4],
+              borderRadius: 3
+            }]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: function(ctx) {
+                    return ` ${ctx.parsed.x}% of studied countries`;
+                  }
+                }
+              }
+            },
+            scales: {
+              x: {
+                beginAtZero: true,
+                max: 100,
+                grid: { color: gridColor },
+                ticks: {
+                  font: { family: fontLabel, size: 11 },
+                  callback: function(v) { return `${v}%`; }
+                }
+              },
+              y: {
+                grid: { display: false },
+                ticks: {
+                  color: ink,
+                  font: { family: fontBody, size: 12, weight: 500 }
+                }
+              }
+            }
+          }
+        });
+      }
+    }
+
+    // =========================================================================
+    // SCROLL REVEAL & BOOTSTRAP
+    // =========================================================================
+    function initScrollReveal() {
+      var sections = document.querySelectorAll('.reveal-section');
+      if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        return;
+      }
+      for (var i = 0; i < sections.length; i++) {
+        sections[i].classList.add('will-reveal');
+      }
+      var observer = new IntersectionObserver(function(entries, obs) {
+        for (var j = 0; j < entries.length; j++) {
+          if (entries[j].isIntersecting) {
+            entries[j].target.classList.add('is-visible');
+            entries[j].target.classList.remove('will-reveal');
+            obs.unobserve(entries[j].target);
+          }
+        }
+      }, { threshold: 0.08 });
+
+      for (var k = 0; k < sections.length; k++) {
+        observer.observe(sections[k]);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      filterMissions('All');
+      selectPlatform('meta-lac');
+      selectScenario(0);
+      selectLoe(0);
+      renderArchiveTable();
+      initCharts();
+      initScrollReveal();
+      if (typeof lucide !== 'undefined' && lucide.createIcons) {
+        lucide.createIcons();
+      }
+    });
+  </script>
+</body>
+</html>
